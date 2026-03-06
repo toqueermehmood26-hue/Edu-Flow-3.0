@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduFlow Pro | Expense Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary: #38bdf8;
+            --bg: #030712;
+            --sidebar: #0f172a;
+            --card: rgba(30, 41, 59, 0.4);
+            --border: rgba(255, 255, 255, 0.08);
+            --text-dim: #94a3b8;
+            --danger: #f87171;
+            --success: #4ade80;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); color: white; display: flex; height: 100vh; overflow: hidden; }
+
+        .sidebar { width: 260px; background: var(--sidebar); border-right: 1px solid var(--border); padding: 30px 20px; display: flex; flex-direction: column; }
+        .logo { font-size: 24px; font-weight: 800; margin-bottom: 40px; text-decoration: none; color: white; }
+        .logo span { color: var(--primary); }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 14px 18px; color: var(--text-dim); text-decoration: none; border-radius: 14px; margin-bottom: 8px; transition: 0.3s; }
+        .nav-item.active, .nav-item:hover { background: rgba(56, 189, 248, 0.1); color: var(--primary); }
+
+        .main { flex: 1; padding: 40px; overflow-y: auto; display: grid; grid-template-columns: 1fr 380px; gap: 30px; }
+        
+        /* Left Column */
+        .budget-card { background: linear-gradient(135deg, #1e293b, #0f172a); padding: 30px; border-radius: 30px; border: 1px solid var(--border); margin-bottom: 30px; }
+        .expense-form { display: grid; grid-template-columns: 1fr 1fr 120px auto; gap: 12px; margin-bottom: 30px; }
+        input, select { background: rgba(255,255,255,0.05); border: 1px solid var(--border); padding: 12px; border-radius: 12px; color: white; outline: none; }
+        .btn-add { background: var(--primary); color: #030712; padding: 12px 25px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; }
+
+        /* History Table */
+        .history-card { background: var(--card); border-radius: 24px; border: 1px solid var(--border); padding: 25px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th { text-align: left; color: var(--text-dim); font-size: 12px; padding: 12px; border-bottom: 1px solid var(--border); }
+        td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+
+        /* Right Column */
+        .analytics-pane { display: flex; flex-direction: column; gap: 20px; }
+        .chart-box { background: var(--card); padding: 25px; border-radius: 24px; border: 1px solid var(--border); text-align: center; }
+        
+        .category-tag { padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+        .cat-food { background: rgba(251, 146, 60, 0.1); color: #fb923c; }
+        .cat-study { background: rgba(56, 189, 248, 0.1); color: var(--primary); }
+        .cat-bills { background: rgba(192, 132, 252, 0.1); color: #c084fc; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <a href="dashboard.html" class="logo"><i class="fas fa-bullseye"></i> Edu<span>Flow</span></a>
+        <nav style="flex: 1;">
+            <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+            <a href="study.html" class="nav-item"><i class="fas fa-book"></i> Study Manager</a>
+            <a href="expense.html" class="nav-item active"><i class="fas fa-wallet"></i> Expense Tracker</a>
+            <a href="goal.html" class="nav-item"><i class="fas fa-bullseye"></i> Goal Planner</a>			
+			<a href="schedule.html" class="nav-item"><i class="fas fa-calendar-check"></i> Daily Schedule</a>
+			<a href="calendar.html" class="nav-item"><i class="fas fa-calendar-alt"></i> Smart Calendar</a>
+			<a href="about.html" class="nav-item"><i class="fas fa-info-circle"></i> About Us</a>
+            <a href="contact.html" class="nav-item"><i class="fas fa-envelope"></i> Contact Us</a>
+        </nav>
+        <a href="login.html" class="nav-item" style="color:var(--danger);"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </aside>
+
+    <main class="main">
+        <div class="content-left">
+            <div class="budget-card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <p style="color: var(--text-dim); font-size: 14px;">Total Balance</p>
+                        <h1 style="font-size: 42px; margin: 5px 0;" id="totalBalance">Rs. 0</h1>
+                    </div>
+                    <div style="text-align: right;">
+                        <button class="btn-add" style="background: rgba(255,255,255,0.1); color: white;" onclick="setBudget()">Set Budget</button>
+                    </div>
+                </div>
+            </div>
+
+            <h2 style="margin-bottom: 20px;">Add New Expense</h2>
+            <div class="expense-form">
+                <input type="text" id="expName" placeholder="What did you buy?">
+                <select id="expCategory">
+                    <option value="Food">Food & Drink</option>
+                    <option value="Study">Books/Stationery</option>
+                    <option value="Bills">Bills/Rent</option>
+                    <option value="Other">Other</option>
+                </select>
+                <input type="number" id="expAmount" placeholder="Amount">
+                <button class="btn-add" onclick="addExpense()">Add Item</button>
+            </div>
+
+            <div class="history-card">
+                <h3>Recent Transactions</h3>
+                <table id="expenseTable">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expenseBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="analytics-pane">
+            <div class="chart-box">
+                <h3 style="margin-bottom: 20px;">Spending Analysis</h3>
+                <canvas id="expenseChart" style="max-height: 250px;"></canvas>
+            </div>
+            
+            <div class="chart-box" style="text-align: left;">
+                <h3 style="margin-bottom: 15px;">Monthly Summary</h3>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="color: var(--text-dim);">Total Spent</span>
+                    <span id="totalSpent" style="color: var(--danger); font-weight: 700;">Rs. 0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-dim);">Remaining</span>
+                    <span id="remainingBudget" style="color: var(--success); font-weight: 700;">Rs. 0</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('currentUser')) || { email: 'guest' };
+        const storageKey = user.email + "_expense_data";
+        const budgetKey = user.email + "_monthly_budget";
+
+        let expenses = JSON.parse(localStorage.getItem(storageKey)) || [];
+        let myChart = null;
+
+        // 1. Set Monthly Budget
+        function setBudget() {
+            const b = prompt("Enter your monthly budget amount:");
+            if (b) {
+                localStorage.setItem(budgetKey, b);
+                updateUI();
+            }
+        }
+
+        // 2. Add Expense
+        function addExpense() {
+            const name = document.getElementById('expName').value;
+            const cat = document.getElementById('expCategory').value;
+            const amt = parseFloat(document.getElementById('expAmount').value);
+
+            if (name && amt) {
+                expenses.push({ name, cat, amt, date: new Date().toLocaleDateString() });
+                localStorage.setItem(storageKey, JSON.stringify(expenses));
+                updateUI();
+                
+                document.getElementById('expName').value = '';
+                document.getElementById('expAmount').value = '';
+            }
+        }
+
+        // 3. Delete Expense
+        function deleteExp(index) {
+            expenses.splice(index, 1);
+            localStorage.setItem(storageKey, JSON.stringify(expenses));
+            updateUI();
+        }
+
+        // 4. Update UI & Chart
+        function updateUI() {
+            const budget = parseFloat(localStorage.getItem(budgetKey)) || 0;
+            const totalSpent = expenses.reduce((sum, item) => sum + item.amt, 0);
+            const balance = budget - totalSpent;
+
+            document.getElementById('totalBalance').innerText = `Rs. ${balance}`;
+            document.getElementById('totalSpent').innerText = `Rs. ${totalSpent}`;
+            document.getElementById('remainingBudget').innerText = `Rs. ${balance}`;
+
+            // Render Table
+            const body = document.getElementById('expenseBody');
+            body.innerHTML = expenses.map((e, i) => `
+                <tr>
+                    <td>${e.name} <br> <small style="color:var(--text-dim)">${e.date}</small></td>
+                    <td><span class="category-tag cat-${e.cat.toLowerCase()}">${e.cat}</span></td>
+                    <td>Rs. ${e.amt}</td>
+                    <td><i class="fas fa-trash-alt" style="color:var(--danger); cursor:pointer;" onclick="deleteExp(${i})"></i></td>
+                </tr>
+            `).reverse().join('');
+
+            updateChart();
+        }
+
+        // 5. Chart.js Implementation
+        function updateChart() {
+            const ctx = document.getElementById('expenseChart').getContext('2d');
+            const categories = ['Food', 'Study', 'Bills', 'Other'];
+            const data = categories.map(cat => {
+                return expenses.filter(e => e.cat === cat).reduce((sum, e) => sum + e.amt, 0);
+            });
+
+            if (myChart) myChart.destroy();
+
+            myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: ['#fb923c', '#38bdf8', '#c084fc', '#94a3b8'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 10 } } } }
+                }
+            });
+        }
+
+        window.onload = updateUI;
+    </script>
+</body>
+</html>

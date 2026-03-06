@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduFlow Pro | Study Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #38bdf8;
+            --secondary: #818cf8;
+            --bg: #030712;
+            --sidebar: #0f172a;
+            --card: rgba(30, 41, 59, 0.4);
+            --border: rgba(255, 255, 255, 0.08);
+            --text-dim: #94a3b8;
+            --success: #4ade80;
+            --danger: #f87171;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); color: white; display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar */
+        .sidebar { width: 260px; background: var(--sidebar); border-right: 1px solid var(--border); padding: 30px 20px; display: flex; flex-direction: column; }
+        .logo { font-size: 24px; font-weight: 800; margin-bottom: 40px; text-decoration: none; color: white; }
+        .logo span { color: var(--primary); }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 14px 18px; color: var(--text-dim); text-decoration: none; border-radius: 14px; margin-bottom: 8px; transition: 0.3s; }
+        .nav-item.active, .nav-item:hover { background: rgba(56, 189, 248, 0.1); color: var(--primary); }
+
+        .wrapper { flex: 1; display: grid; grid-template-columns: 1fr 350px; overflow: hidden; }
+        .content-area { padding: 40px; overflow-y: auto; }
+        .right-pane { background: rgba(15, 23, 42, 0.3); border-left: 1px solid var(--border); padding: 30px 20px; overflow-y: auto; }
+
+        /* Stats */
+        .stats-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+        .mini-card { background: var(--card); padding: 20px; border-radius: 20px; border: 1px solid var(--border); text-align: center; }
+        .mini-card h4 { font-size: 11px; color: var(--text-dim); text-transform: uppercase; margin-bottom: 5px; }
+        .mini-card p { font-size: 22px; font-weight: 800; color: var(--primary); }
+
+        /* Form */
+        .add-subject-form { display: grid; grid-template-columns: 1fr 1fr 100px auto; gap: 10px; margin-bottom: 30px; background: rgba(255,255,255,0.02); padding: 15px; border-radius: 15px; border: 1px solid var(--border); }
+        input { background: rgba(255,255,255,0.05); border: 1px solid var(--border); padding: 12px; border-radius: 12px; color: white; outline: none; }
+        .btn-add { background: var(--primary); color: #030712; padding: 10px 20px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .btn-add:hover { opacity: 0.9; transform: scale(1.02); }
+
+        /* Task Cards */
+        .subject-card { 
+            background: var(--card); border-radius: 20px; border: 1px solid var(--border); 
+            padding: 20px; display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 15px; transition: 0.3s;
+        }
+        .subject-card.active { border-color: var(--primary); background: rgba(56, 189, 248, 0.1); box-shadow: 0 0 20px rgba(56, 189, 248, 0.1); }
+
+        .timer-val { font-family: monospace; font-size: 24px; font-weight: 800; color: var(--secondary); min-width: 120px; text-align: center; }
+        
+        .prog-container { flex: 1; margin: 0 25px; }
+        .prog-bar { height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-top: 8px; overflow: hidden; }
+        .prog-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: 0.5s; width: 0%; }
+
+        .play-btn { width: 45px; height: 45px; border-radius: 50%; border: none; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+        .btn-start { background: var(--primary); color: #030712; }
+        .btn-stop { background: var(--danger); color: white; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <a href="dashboard.html" class="logo"><i class="fas fa-bullseye"></i> Edu<span>Flow</span></a>
+        <nav style="flex: 1;">
+            <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+            <a href="study.html" class="nav-item active"><i class="fas fa-book"></i> Study Manager</a>
+            <a href="expense.html" class="nav-item"><i class="fas fa-wallet"></i> Expense Tracker</a>
+            <a href="goal.html" class="nav-item"><i class="fas fa-bullseye"></i> Goal Planner</a>
+			<a href="schedule.html" class="nav-item"><i class="fas fa-calendar-check"></i> Daily Schedule</a>
+			<a href="calendar.html" class="nav-item"><i class="fas fa-calendar-alt"></i> Smart Calendar</a>
+			<a href="about.html" class="nav-item"><i class="fas fa-info-circle"></i> About Us</a>
+            <a href="contact.html" class="nav-item"><i class="fas fa-envelope"></i> Contact Us</a>
+        </nav>
+        <a href="login.html" class="nav-item" style="color:var(--danger);"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </aside>
+
+    <div class="wrapper">
+        <main class="content-area">
+            <header style="margin-bottom: 25px;">
+                <h1 style="font-size: 32px;">Study Manager</h1>
+                <p style="color: var(--text-dim);">Create a plan and track your focus time live.</p>
+            </header>
+
+            <div class="stats-summary">
+                <div class="mini-card">
+                    <h4>Total Focus Time</h4>
+                    <p id="overallFocus">00:00:00</p>
+                </div>
+                <div class="mini-card">
+                    <h4>Remaining Target</h4>
+                    <p id="overallLeft">0.0h</p>
+                </div>
+            </div>
+
+            <div class="add-subject-form">
+                <input type="text" id="subName" placeholder="Subject Name (e.g. Math)">
+                <input type="text" id="subTopic" placeholder="Topic (e.g. Calculus)">
+                <input type="number" id="subTarget" placeholder="Target Hrs">
+                <button class="btn-add" onclick="addSubject()">Create Plan</button>
+            </div>
+
+            <div id="subjectList">
+                </div>
+        </main>
+
+        <aside class="right-pane">
+            <h3 style="margin-bottom: 20px;"><i class="fas fa-folder-open" style="color: #fbbf24;"></i> Resource Vault</h3>
+            <div style="background: var(--card); padding: 15px; border-radius: 20px; border: 1px solid var(--border);">
+                <input type="file" id="vaultFile" style="font-size: 11px; margin-bottom: 10px; width: 100%;">
+                <button class="btn-add" style="width: 100%; font-size: 12px;" onclick="uploadFile()">Upload Resource</button>
+            </div>
+            <div id="vaultDisplay" style="margin-top: 20px;"></div>
+        </aside>
+    </div>
+
+    <script>
+        // Data Handling
+        let user = JSON.parse(localStorage.getItem('currentUser')) || { email: 'guest' };
+        const studyKey = user.email + "_study_data_v3";
+        const dashKey = user.email + "_dashboard_hours";
+
+        let subjects = JSON.parse(localStorage.getItem(studyKey)) || [];
+        let activeIdx = null;
+        let mainInterval = null;
+
+        // --- 1. Add Subject ---
+        function addSubject() {
+            const name = document.getElementById('subName').value.trim();
+            const topic = document.getElementById('subTopic').value.trim();
+            const target = parseFloat(document.getElementById('subTarget').value);
+
+            if (!name || isNaN(target) || target <= 0) {
+                alert("Please enter a valid Subject Name and Target Hours!");
+                return;
+            }
+
+            subjects.push({
+                name: name,
+                topic: topic || "Study Session",
+                target: target,
+                secondsDone: 0
+            });
+
+            localStorage.setItem(studyKey, JSON.stringify(subjects));
+            renderSubjects();
+
+            // Clear inputs
+            document.getElementById('subName').value = '';
+            document.getElementById('subTopic').value = '';
+            document.getElementById('subTarget').value = '';
+        }
+
+        // --- 2. Timer Logic ---
+        function toggleTimer(index) {
+            if (activeIdx === index) {
+                clearInterval(mainInterval);
+                mainInterval = null;
+                activeIdx = null;
+            } else {
+                if (mainInterval) clearInterval(mainInterval);
+                activeIdx = index;
+                mainInterval = setInterval(() => {
+                    subjects[activeIdx].secondsDone++;
+                    saveData();
+                    updateStatsDisplay();
+                }, 1000);
+            }
+            renderSubjects();
+        }
+
+        // --- 3. Render Cards ---
+        function renderSubjects() {
+            const list = document.getElementById('subjectList');
+            if (!subjects.length) {
+                list.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-dim); border:1px dashed var(--border); border-radius:20px;">No plans yet. Create one above!</div>`;
+                updateStatsDisplay();
+                return;
+            }
+
+            list.innerHTML = subjects.map((s, i) => {
+                const isActive = activeIdx === i;
+                const hoursDone = s.secondsDone / 3600;
+                const progress = Math.min((hoursDone / s.target) * 100, 100).toFixed(1);
+                
+                return `
+                <div class="subject-card ${isActive ? 'active' : ''}">
+                    <div style="width: 150px;">
+                        <h4 style="margin-bottom:3px;">${s.name}</h4>
+                        <p style="font-size:11px; color:var(--text-dim)">${s.topic}</p>
+                    </div>
+
+                    <div class="prog-container">
+                        <div style="display:flex; justify-content:space-between; font-size:10px; margin-bottom:5px;">
+                            <span>${progress}% complete</span>
+                            <span>Target: ${s.target}h</span>
+                        </div>
+                        <div class="prog-bar"><div class="prog-fill" style="width: ${progress}%"></div></div>
+                    </div>
+
+                    <div class="timer-val" id="timer-${i}">${formatTime(s.secondsDone)}</div>
+
+                    <div style="display:flex; gap:10px;">
+                        <button class="play-btn ${isActive ? 'btn-stop' : 'btn-start'}" onclick="toggleTimer(${i})">
+                            <i class="fas ${isActive ? 'fa-pause' : 'fa-play'}"></i>
+                        </button>
+                        <button onclick="deleteSub(${i})" style="background:none; border:none; color:var(--danger); cursor:pointer;">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+            updateStatsDisplay();
+        }
+
+        // --- 4. Helpers ---
+        function formatTime(s) {
+            const h = Math.floor(s / 3600).toString().padStart(2, '0');
+            const m = Math.floor((s % 3600) / 60).toString().padStart(2, '0');
+            const sec = (s % 60).toString().padStart(2, '0');
+            return `${h}:${m}:${sec}`;
+        }
+
+        function updateStatsDisplay() {
+            const totalSecs = subjects.reduce((a, b) => a + b.secondsDone, 0);
+            const totalTarget = subjects.reduce((a, b) => a + b.target, 0);
+            
+            document.getElementById('overallFocus').innerText = formatTime(totalSecs);
+            const left = Math.max(totalTarget - (totalSecs / 3600), 0).toFixed(1);
+            document.getElementById('overallLeft').innerText = left + "h";
+
+            // Live Update active timer text without full render
+            if (activeIdx !== null) {
+                const el = document.getElementById(`timer-${activeIdx}`);
+                if (el) el.innerText = formatTime(subjects[activeIdx].secondsDone);
+            }
+
+            // Sync with dashboard
+            localStorage.setItem(dashKey, (totalSecs / 3600).toFixed(2));
+        }
+
+        function saveData() {
+            localStorage.setItem(studyKey, JSON.stringify(subjects));
+        }
+
+        function deleteSub(i) {
+            if(confirm("Are you sure?")) {
+                if(activeIdx === i) { clearInterval(mainInterval); activeIdx = null; }
+                subjects.splice(i, 1);
+                saveData();
+                renderSubjects();
+            }
+        }
+
+        // Vault Logic
+        function uploadFile() {
+            const file = document.getElementById('vaultFile').files[0];
+            if(file) {
+                let vault = JSON.parse(localStorage.getItem(user.email + "_vault")) || [];
+                vault.push({ name: file.name, date: new Date().toLocaleDateString() });
+                localStorage.setItem(user.email + "_vault", JSON.stringify(vault));
+                renderVault();
+            }
+        }
+
+        function renderVault() {
+            const vault = JSON.parse(localStorage.getItem(user.email + "_vault")) || [];
+            document.getElementById('vaultDisplay').innerHTML = vault.map(v => `
+                <div style="background:rgba(255,255,255,0.03); padding:10px; border-radius:10px; margin-bottom:8px; display:flex; align-items:center; gap:10px; border:1px solid var(--border);">
+                    <i class="fas fa-file-pdf" style="color:var(--danger)"></i>
+                    <div style="font-size:11px;">
+                        <div style="font-weight:700;">${v.name}</div>
+                        <div style="color:var(--text-dim)">${v.date}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = () => { renderSubjects(); renderVault(); };
+    </script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduFlow Pro | Smart Calendar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #38bdf8;
+            --bg: #070b14;
+            --sidebar: #0f172a;
+            --card: rgba(30, 41, 59, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-dim: #94a3b8;
+            --danger: #f87171;
+            --success: #4ade80;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); color: white; display: flex; height: 100vh; overflow: hidden; }
+        
+        /* Sidebar */
+        .sidebar { width: 260px; background: var(--sidebar); border-right: 1px solid var(--border); padding: 30px 20px; display: flex; flex-direction: column; }
+        .logo { font-size: 24px; font-weight: 800; margin-bottom: 40px; text-decoration: none; color: white; }
+        .logo span { color: var(--primary); }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 14px 18px; color: var(--text-dim); text-decoration: none; border-radius: 14px; margin-bottom: 8px; transition: 0.3s; }
+        .nav-item.active, .nav-item:hover { background: rgba(56, 189, 248, 0.1); color: var(--primary); }
+
+        .main-layout { flex: 1; display: grid; grid-template-columns: 1fr 350px; overflow: hidden; }
+        .calendar-section { padding: 40px; overflow-y: auto; }
+        .details-pane { background: var(--sidebar); border-left: 1px solid var(--border); padding: 30px; overflow-y: auto; }
+
+        /* Calendar Grid */
+        .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .grid-container { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+        .day-label { text-align: center; color: var(--text-dim); font-size: 12px; font-weight: 800; padding-bottom: 10px; }
+        .date-cell { 
+            background: var(--card); border: 1px solid var(--border); border-radius: 15px; 
+            aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; 
+            justify-content: center; cursor: pointer; transition: 0.3s; position: relative;
+        }
+        .date-cell:hover { border-color: var(--primary); background: rgba(56, 189, 248, 0.05); }
+        .date-cell.today { border: 2px solid var(--primary); background: rgba(56, 189, 248, 0.1); }
+        .date-cell.has-event::after { content: ''; position: absolute; bottom: 8px; width: 6px; height: 6px; background: var(--primary); border-radius: 50%; }
+
+        /* Detail Cards */
+        .info-card { background: rgba(255,255,255,0.03); border-radius: 15px; padding: 15px; margin-bottom: 15px; border-left: 4px solid var(--primary); }
+        .info-card.expense { border-left-color: var(--danger); }
+        
+        /* Notification */
+        .notif-toast { 
+            position: fixed; bottom: 20px; right: 20px; background: var(--primary); color: #000; 
+            padding: 15px 25px; border-radius: 12px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: none; z-index: 2000; animation: slideUp 0.5s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <a href="dashboard.html" class="logo"><i class="fas fa-bullseye"></i> Edu<span>Flow</span></a>
+        <nav style="flex: 1;">
+            <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+            <a href="study.html" class="nav-item"><i class="fas fa-book"></i> Study Manager</a>
+            <a href="expense.html" class="nav-item"><i class="fas fa-wallet"></i> Expense Tracker</a>
+            <a href="goal.html" class="nav-item"><i class="fas fa-bullseye"></i> Goal Planner</a>
+			<a href="schedule.html" class="nav-item"><i class="fas fa-calendar-check"></i> Daily Schedule</a>
+			<a href="calendar.html" class="nav-item active"><i class="fas fa-calendar-alt"></i> Smart Calendar</a>
+			<a href="about.html" class="nav-item"><i class="fas fa-info-circle"></i> About Us</a>
+            <a href="contact.html" class="nav-item"><i class="fas fa-envelope"></i> Contact Us</a>
+        </nav>
+        <a href="#" onclick="logout()" class="nav-item" style="color:#f87171;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </aside>
+
+    <div class="main-layout">
+        <main class="calendar-section">
+            <div class="calendar-header">
+                <h1 id="monthYear">March 2026</h1>
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="changeMonth(-1)" class="nav-item" style="padding: 10px;"><i class="fas fa-chevron-left"></i></button>
+                    <button onclick="changeMonth(1)" class="nav-item" style="padding: 10px;"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <div class="grid-container" id="calendarGrid">
+                <div class="day-label">SUN</div><div class="day-label">MON</div><div class="day-label">TUE</div>
+                <div class="day-label">WED</div><div class="day-label">THU</div><div class="day-label">FRI</div>
+                <div class="day-label">SAT</div>
+                </div>
+        </main>
+
+        <aside class="details-pane">
+            <h2 id="selectedDateTitle" style="margin-bottom: 20px;">Today's Agenda</h2>
+            <div id="agendaDetails">
+                </div>
+        </aside>
+    </div>
+
+    <div class="notif-toast" id="notif">
+        <i class="fas fa-bell"></i> <span id="notifMsg">Notification!</span>
+    </div>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('currentUser'));
+        const studyKey = user.email + "_study_data_v3";
+        const expenseKey = user.email + "_expense_data";
+
+        let currentNav = 0; // To track month navigation
+        const dt = new Date();
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            // Reset grid but keep labels
+            const labels = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+            grid.innerHTML = labels.map(l => `<div class="day-label">${l}</div>`).join('');
+
+            const month = dt.getMonth() + currentNav;
+            const year = dt.getFullYear();
+            const firstDay = new Date(year, month, 1);
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            document.getElementById('monthYear').innerText = firstDay.toLocaleDateString('en-us', { month: 'long', year: 'numeric' });
+
+            const paddingDays = firstDay.getDay();
+
+            // Study & Expense Data
+            const studies = JSON.parse(localStorage.getItem(studyKey)) || [];
+            const expenses = JSON.parse(localStorage.getItem(expenseKey)) || [];
+
+            for(let i = 1; i <= paddingDays + daysInMonth; i++) {
+                const cell = document.createElement('div');
+                cell.classList.add('date-cell');
+
+                if (i > paddingDays) {
+                    const day = i - paddingDays;
+                    cell.innerText = day;
+                    const dateStr = `${month + 1}/${day}/${year}`;
+                    
+                    // Check if today
+                    const today = new Date();
+                    if (day === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                        cell.classList.add('today');
+                        showAgenda(day, month, year); // Auto-load today's agenda
+                    }
+
+                    // Simple "has-event" logic (If expenses or study target exist for this logic)
+                    // Note: Here we map data to current dates
+                    cell.onclick = () => showAgenda(day, month, year);
+                } else {
+                    cell.style.visibility = 'hidden';
+                }
+                grid.appendChild(cell);
+            }
+        }
+
+        function showAgenda(day, month, year) {
+            const agenda = document.getElementById('agendaDetails');
+            const title = document.getElementById('selectedDateTitle');
+            title.innerText = `${day} ${new Date(year, month).toLocaleString('default', { month: 'long' })}`;
+
+            // Fetch Data
+            const studies = JSON.parse(localStorage.getItem(studyKey)) || [];
+            const expenses = JSON.parse(localStorage.getItem(expenseKey)) || [];
+            
+            let html = '';
+
+            // 1. Study Manager Agenda
+            if(studies.length > 0) {
+                html += `<h3><i class="fas fa-book" style="color:var(--primary)"></i> Study Targets</h3>`;
+                studies.forEach(s => {
+                    const hrsDone = (s.secondsDone / 3600).toFixed(1);
+                    html += `
+                        <div class="info-card">
+                            <strong>${s.name}</strong><br>
+                            <small>${s.topic}</small>
+                            <div style="font-size:11px; margin-top:5px;">Progress: ${hrsDone} / ${s.target} Hours</div>
+                        </div>
+                    `;
+                });
+            }
+
+            // 2. Expense Tracker Agenda (Recent)
+            const recentExp = expenses.slice(-3); // Last 3 expenses
+            if(recentExp.length > 0) {
+                html += `<h3 style="margin-top:20px;"><i class="fas fa-shopping-cart" style="color:var(--danger)"></i> Recent Buys</h3>`;
+                recentExp.forEach(e => {
+                    html += `
+                        <div class="info-card expense">
+                            <strong>${e.name}</strong> - Rs. ${e.amt}
+                            <div style="font-size:10px; color:var(--text-dim)">${e.date}</div>
+                        </div>
+                    `;
+                });
+            }
+
+            agenda.innerHTML = html || '<p style="color:var(--text-dim)">No activity found for this day.</p>';
+        }
+
+        function changeMonth(dir) {
+            currentNav += dir;
+            renderCalendar();
+        }
+
+        // Notification Logic
+        function triggerNotification() {
+            const studies = JSON.parse(localStorage.getItem(studyKey)) || [];
+            const notif = document.getElementById('notif');
+            const msg = document.getElementById('notifMsg');
+
+            if(studies.length > 0) {
+                notif.style.display = 'block';
+                msg.innerText = `Reminder: You have ${studies.length} active study plans to finish!`;
+                
+                setTimeout(() => { notif.style.display = 'none'; }, 5000);
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        window.onload = () => {
+            renderCalendar();
+            triggerNotification();
+        };
+    </script>
+</body>
+</html>

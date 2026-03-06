@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduFlow Pro | Goal Planner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #38bdf8;
+            --secondary: #818cf8;
+            --bg: #070b14;
+            --sidebar: #0f172a;
+            --card: rgba(30, 41, 59, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
+            --text-dim: #94a3b8;
+            --danger: #f87171;
+            --success: #4ade80;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); color: white; display: flex; height: 100vh; overflow: hidden; }
+        
+        /* Sidebar */
+        .sidebar { width: 260px; background: var(--sidebar); border-right: 1px solid var(--border); padding: 30px 20px; display: flex; flex-direction: column; }
+        .logo { font-size: 24px; font-weight: 800; margin-bottom: 40px; text-decoration: none; color: white; }
+        .logo span { color: var(--primary); }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 14px 18px; color: var(--text-dim); text-decoration: none; border-radius: 14px; margin-bottom: 8px; transition: 0.3s; }
+        .nav-item.active, .nav-item:hover { background: rgba(56, 189, 248, 0.1); color: var(--primary); }
+
+        .main { flex: 1; overflow-y: auto; padding: 40px; }
+        
+        /* Goals Grid */
+        .goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; margin-top: 30px; }
+        
+        .goal-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 28px;
+            padding: 25px; transition: 0.3s; position: relative;
+        }
+        .goal-card:hover { border-color: var(--primary); transform: translateY(-5px); }
+        
+        .goal-type { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--primary); margin-bottom: 10px; display: block; }
+        .goal-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+        
+        .progress-bar { height: 8px; background: rgba(255,255,255,0.05); border-radius: 10px; margin: 15px 0; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: 0.5s; }
+        
+        /* Modal Styles */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-content { background: #1e293b; padding: 30px; border-radius: 24px; width: 400px; border: 1px solid var(--border); }
+        .modal-content input, .modal-content select { width: 100%; padding: 12px; margin: 10px 0; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: white; border-radius: 12px; }
+        
+        .btn-primary { background: var(--primary); color: #070b14; padding: 12px 25px; border: none; border-radius: 12px; font-weight: 800; cursor: pointer; width: 100%; }
+        .delete-btn { position: absolute; top: 20px; right: 20px; color: var(--danger); cursor: pointer; opacity: 0.6; }
+        .delete-btn:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <a href="dashboard.html" class="logo"><i class="fas fa-bullseye"></i> Edu<span>Flow</span></a>
+        <nav style="flex: 1;">
+            <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i> Dashboard</a>
+            <a href="study.html" class="nav-item"><i class="fas fa-book"></i> Study Manager</a>
+            <a href="expense.html" class="nav-item"><i class="fas fa-wallet"></i> Expense Tracker</a>
+            <a href="goal.html" class="nav-item active"><i class="fas fa-bullseye"></i> Goal Planner</a>
+			<a href="schedule.html" class="nav-item"><i class="fas fa-calendar-check"></i> Daily Schedule</a>
+			<a href="calendar.html" class="nav-item"><i class="fas fa-calendar-alt"></i> Smart Calendar</a>
+			<a href="about.html" class="nav-item"><i class="fas fa-info-circle"></i> About Us</a>
+            <a href="contact.html" class="nav-item"><i class="fas fa-envelope"></i> Contact Us</a>
+        </nav>
+        <a href="#" onclick="logout()" class="nav-item" style="color:#f87171;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </aside>
+
+    <main class="main">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1 style="font-size: 32px;">Goal Planner</h1>
+                <p style="color: var(--text-dim);">Set targets, track progress, and achieve more.</p>
+            </div>
+            <button class="btn-primary" style="width: auto;" onclick="openModal()">New Goal +</button>
+        </div>
+
+        <div class="goals-grid" id="goalsGrid">
+            </div>
+    </main>
+
+    <div class="modal" id="goalModal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 20px;">Create New Goal</h2>
+            <input type="text" id="goalTitle" placeholder="Goal Title (e.g. Save for Laptop)">
+            <select id="goalType">
+                <option value="Academics">Academics</option>
+                <option value="Savings">Savings</option>
+                <option value="Habit">Habit</option>
+            </select>
+            <input type="number" id="goalTarget" placeholder="Target Value (e.g. 10000)">
+            <input type="number" id="goalCurrent" placeholder="Current Value (Initial)">
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button class="btn-primary" onclick="saveGoal()">Save Goal</button>
+                <button class="btn-primary" style="background:rgba(255,255,255,0.1); color:white;" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+const user = JSON.parse(localStorage.getItem('currentUser'));
+const goalKey = user.email + "_goals";
+const studyKey = user.email + "_study_data_v3"; // Study Manager Key
+const budgetKey = user.email + "_monthly_budget"; // Expense Budget Key
+const expenseKey = user.email + "_expense_data"; // Expense List Key
+
+function openModal() { document.getElementById('goalModal').style.display = 'flex'; }
+function closeModal() { document.getElementById('goalModal').style.display = 'none'; }
+
+// 1. Save Goal Function
+function saveGoal() {
+    const title = document.getElementById('goalTitle').value;
+    const type = document.getElementById('goalType').value;
+    const target = parseFloat(document.getElementById('goalTarget').value);
+
+    if (title && target) {
+        let goals = JSON.parse(localStorage.getItem(goalKey)) || [];
+        
+        // Naya goal object
+        goals.push({ 
+            title, 
+            type, 
+            target, 
+            current: 0, 
+            progress: 0 
+        });
+        
+        localStorage.setItem(goalKey, JSON.stringify(goals));
+        syncGoalsWithData(); // Data sync karein foran
+        closeModal();
+        
+        // Clear inputs
+        document.getElementById('goalTitle').value = '';
+        document.getElementById('goalTarget').value = '';
+    } else {
+        alert("Bhai, Title aur Target lazmi bharein!");
+    }
+}
+
+// 2. SMART SYNC LOGIC (The Core Logic)
+function syncGoalsWithData() {
+    let goals = JSON.parse(localStorage.getItem(goalKey)) || [];
+    
+    // Study Data fetch karein
+    const subjects = JSON.parse(localStorage.getItem(studyKey)) || [];
+    const totalStudyHours = subjects.reduce((sum, s) => sum + (s.secondsDone / 3600), 0);
+
+    // Expense Data fetch karein (Balance nikalne ke liye)
+    const budget = parseFloat(localStorage.getItem(budgetKey)) || 0;
+    const expenses = JSON.parse(localStorage.getItem(expenseKey)) || [];
+    const totalSpent = expenses.reduce((sum, item) => sum + item.amt, 0);
+    const currentBalance = budget - totalSpent;
+
+    // Har goal ko update karein uski category ke hisab se
+    const updatedGoals = goals.map(g => {
+        if (g.type === "Academics") {
+            // Study Manager se hours uthao
+            g.current = totalStudyHours.toFixed(1);
+        } 
+        else if (g.type === "Savings") {
+            // Expense Tracker se current balance uthao
+            g.current = Math.max(0, currentBalance); 
+        }
+
+        // Calculate Progress %
+        g.progress = Math.min(Math.round((g.current / g.target) * 100), 100);
+        return g;
+    });
+
+    localStorage.setItem(goalKey, JSON.stringify(updatedGoals));
+    renderGoals();
+}
+
+// 3. Render Function
+function renderGoals() {
+    const goals = JSON.parse(localStorage.getItem(goalKey)) || [];
+    const grid = document.getElementById('goalsGrid');
+    
+    if(goals.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:50px; color:var(--text-dim)">
+            <i class="fas fa-bullseye" style="font-size:48px; margin-bottom:20px; opacity:0.2"></i>
+            <p>Koi active goals nahi hain. Naya goal add karein!</p>
+        </div>`;
+        return;
+    }
+
+    grid.innerHTML = goals.map((g, index) => {
+        // Unit label based on type
+        const unit = g.type === "Savings" ? "Rs." : (g.type === "Academics" ? "Hrs" : "");
+        
+        return `
+            <div class="goal-card">
+                <i class="fas fa-trash delete-btn" onclick="deleteGoal(${index})"></i>
+                <span class="goal-type">${g.type}</span>
+                <div class="goal-title">${g.title}</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${g.progress}%"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:12px;">
+                    <span style="color:var(--text-dim)">Progress: ${g.progress}%</span>
+                    <span style="color:var(--primary); font-weight:700;">${unit} ${g.current} / ${g.target}</span>
+                </div>
+                ${g.type === "Habit" ? `
+                    <button onclick="updateHabitProgress(${index})" style="margin-top:15px; background:none; border:1px solid var(--border); color:white; padding:5px 10px; border-radius:8px; cursor:pointer; font-size:11px;">
+                        <i class="fas fa-plus"></i> Add Manual Progress
+                    </button>
+                ` : `
+                    <p style="font-size:10px; color:var(--text-dim); margin-top:15px;">
+                        <i class="fas fa-sync"></i> Auto-synced with ${g.type === "Savings" ? "Expenses" : "Study Manager"}
+                    </p>
+                `}
+            </div>
+        `;
+    }).join('');
+}
+
+// Manual update sirf "Habits" ke liye (Study/Savings auto hain)
+function updateHabitProgress(index) {
+    let goals = JSON.parse(localStorage.getItem(goalKey)) || [];
+    let addVal = prompt("Kitna progress add karna hai?");
+    
+    if(addVal && !isNaN(addVal)) {
+        goals[index].current = parseFloat(goals[index].current) + parseFloat(addVal);
+        goals[index].progress = Math.min(Math.round((goals[index].current / goals[index].target) * 100), 100);
+        localStorage.setItem(goalKey, JSON.stringify(goals));
+        renderGoals();
+    }
+}
+
+function deleteGoal(index) {
+    if(confirm("Kya aap is goal ko delete karna chahte hain?")) {
+        let goals = JSON.parse(localStorage.getItem(goalKey)) || [];
+        goals.splice(index, 1);
+        localStorage.setItem(goalKey, JSON.stringify(goals));
+        renderGoals();
+    }
+}
+
+function logout() {
+    localStorage.removeItem('currentUser');
+    window.location.href = 'login.html';
+}
+
+// Page load par sync lazmi hai
+window.onload = syncGoalsWithData;
+    </script>
+</body>
+</html>

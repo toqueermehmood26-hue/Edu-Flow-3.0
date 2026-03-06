@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduFlow Pro | Secure Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #38bdf8;
+            --secondary: #818cf8;
+            --dark: #0f172a;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        body {
+            background-color: var(--dark);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: white;
+        }
+
+        /* --- Background Animation --- */
+        .bg-animate {
+            position: absolute; width: 100%; height: 100%; z-index: -1;
+            background: radial-gradient(circle at 50% 50%, #1e293b 0%, #0f172a 100%);
+        }
+        .circle {
+            position: absolute; border-radius: 50%; background: var(--primary);
+            filter: blur(80px); opacity: 0.15; animation: move 20s infinite alternate;
+        }
+        .c1 { width: 400px; height: 400px; top: -100px; left: -100px; }
+        .c2 { width: 300px; height: 300px; bottom: -50px; right: -50px; background: var(--secondary); }
+        @keyframes move { from { transform: translate(0,0); } to { transform: translate(100px, 50px); } }
+
+        /* --- Container --- */
+        .login-container {
+            display: flex; width: 1000px; height: 600px;
+            background: var(--glass); backdrop-filter: blur(20px);
+            border: 1px solid var(--border); border-radius: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5); overflow: hidden;
+            animation: scaleIn 0.8s ease-out;
+        }
+        @keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        .info-side {
+            flex: 1; padding: 60px; background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), transparent);
+            display: flex; flex-direction: column; justify-content: center;
+            border-right: 1px solid var(--border);
+        }
+        .info-side h2 { font-size: 32px; margin-bottom: 20px; font-weight: 800; cursor: pointer; }
+        .info-side h2 span { color: var(--primary); }
+
+        .form-side { flex: 1; padding: 60px; display: flex; flex-direction: column; justify-content: center; }
+        .form-side h3 { font-size: 24px; margin-bottom: 10px; text-align: center; }
+        .form-side p { color: #94a3b8; text-align: center; margin-bottom: 30px; font-size: 14px; }
+
+        .input-box { position: relative; margin-bottom: 20px; }
+        .input-box i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #64748b; }
+        input {
+            width: 100%; padding: 12px 15px 12px 45px; background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border); border-radius: 12px; color: white; outline: none; transition: 0.3s;
+        }
+        input:focus { border-color: var(--primary); background: rgba(255,255,255,0.1); }
+
+        .forgot-link { text-align: right; margin-top: -10px; margin-bottom: 25px; }
+        .forgot-link a { color: var(--primary); text-decoration: none; font-size: 13px; font-weight: 600; }
+
+        .btn-login {
+            width: 100%; padding: 14px; background: var(--primary); border: none;
+            border-radius: 12px; color: var(--dark); font-weight: 700; cursor: pointer; transition: 0.3s;
+            font-size: 16px;
+        }
+        .btn-login:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(56, 189, 248, 0.3); }
+
+        .social-divider { display: flex; align-items: center; margin: 25px 0; color: #64748b; font-size: 12px; }
+        .social-divider::after, .social-divider::before { content: ""; flex: 1; height: 1px; background: var(--border); margin: 0 10px; }
+
+        .social-btns { display: flex; gap: 15px; }
+        .s-btn {
+            flex: 1; padding: 12px; border: 1px solid var(--border); border-radius: 12px;
+            background: var(--glass); color: white; cursor: pointer; display: flex;
+            align-items: center; justify-content: center; gap: 10px; font-size: 14px; transition: 0.3s;
+        }
+        .s-btn:hover { background: rgba(255,255,255,0.08); }
+
+        .signup-text { text-align: center; margin-top: 25px; color: #94a3b8; font-size: 14px; }
+        .signup-text a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-animate"><div class="circle c1"></div><div class="circle c2"></div></div>
+
+    <div class="login-container">
+        <div class="info-side">
+            <h2 onclick="location.href='index.html'">Edu<span>Flow</span> Pro</h2>
+            <p style="color: #94a3b8; margin-bottom: 40px;">Apna academic aur financial safar manage karein.</p>
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <p><i class="fas fa-check-circle" style="color:var(--primary)"></i> 100% Secure Authentication</p>
+                <p><i class="fas fa-check-circle" style="color:var(--primary)"></i> Real-time Dashboard Sync</p>
+            </div>
+        </div>
+
+        <div class="form-side">
+            <h3>Welcome Back</h3>
+            <p>Login karke apna dashboard access karein</p>
+
+            <form id="mainLoginForm">
+                <div class="input-box">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="userEmail" placeholder="Email Address" required>
+                </div>
+                <div class="input-box">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="userPass" placeholder="Password" required>
+                </div>
+
+                <div class="forgot-link">
+                    <a href="forgot.html">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="btn-login" id="loginBtn">Login to Dashboard</button>
+            </form>
+
+            <div class="social-divider">OR CONTINUE WITH</div>
+
+            <div class="social-btns">
+                <button class="s-btn" id="googleLoginBtn"><i class="fab fa-google" style="color: #ea4335;"></i> Google</button>
+                <button class="s-btn" id="fbLoginBtn"><i class="fab fa-facebook" style="color: #1877f2;"></i> Facebook</button>
+            </div>
+
+            <div class="signup-text">
+                Don't have an account? <a href="signup.html">Sign Up Free</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("mainLoginForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById("userEmail").value.toLowerCase();
+            const pass = document.getElementById("userPass").value;
+            const btn = document.getElementById("loginBtn");
+
+            // UI Loading state
+            btn.innerText = "Verifying...";
+            btn.style.opacity = "0.7";
+
+            // LocalStorage se user check karna
+            const storedUser = localStorage.getItem(email);
+
+            setTimeout(() => {
+                if (storedUser) {
+                    const userData = JSON.parse(storedUser);
+                    
+                    if (userData.password === pass) {
+                        // Success! Save session
+                        localStorage.setItem("currentUser", JSON.stringify(userData));
+                        window.location.href = "dashboard.html";
+                    } else {
+                        alert("Ghalt Password! Dobara koshish karein.");
+                        resetBtn();
+                    }
+                } else {
+                    alert("Is email se koi account nahi mila. Pehle Signup karein.");
+                    resetBtn();
+                }
+            }, 1000);
+        });
+
+        function resetBtn() {
+            const btn = document.getElementById("loginBtn");
+            btn.innerText = "Login to Dashboard";
+            btn.style.opacity = "1";
+        }
+
+        // Social Login Placeholders (Same logic as Signup)
+        document.getElementById("googleLoginBtn").onclick = () => socialLogin("Google");
+        document.getElementById("fbLoginBtn").onclick = () => socialLogin("Facebook");
+
+        function socialLogin(provider) {
+            const demoUser = {
+                fullName: provider + " User",
+                email: provider.toLowerCase() + "@demo.com",
+                university: "Global University",
+                profilePic: `https://ui-avatars.com/api/?name=${provider}+User&background=38bdf8&color=070b14`
+            };
+            localStorage.setItem("currentUser", JSON.stringify(demoUser));
+            window.location.href = "dashboard.html";
+        }
+    </script>
+</body>
+</html>
